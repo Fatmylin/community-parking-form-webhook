@@ -1,0 +1,12 @@
+{
+  "description": "Submit the community visitor-parking Google Form after a parking-space match, with consent gate, dry-run, and dedupe.",
+  "engines": {
+    "node": ">=18"
+  },
+  "name": "community-parking-form-webhook",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "type": "module"
+}
