@@ -1,7 +1,9 @@
 // Example Cloudflare Pages Function: POST /api/visitor-registration
 //
 // Integration checklist for the host web app:
-// 1. Set GOOGLE_FORM_URL as an environment variable / secret.
+// 1. The form URL is hardcoded in src/visitor-form.js (field labels and
+//    consent text are specific to that form). Override with the
+//    GOOGLE_FORM_URL environment variable only if the form ever moves.
 // 2. Verify the resident's session (e.g. LINE login) and that the match
 //    belongs to them — replace getResidentMatch() with your own lookup.
 // 3. Dedupe: create the table below in D1 so one match registers once.
@@ -13,7 +15,11 @@
 // 4. The frontend must show the two consent declarations and only send
 //    consentConfirmed: true after the resident ticks both.
 
-import { maskPlate, submitVisitorForm } from "../../src/visitor-form.js";
+import {
+  GOOGLE_FORM_URL,
+  maskPlate,
+  submitVisitorForm,
+} from "../../src/visitor-form.js";
 
 async function getResidentMatch(request, env, matchId) {
   // TODO(host app): verify session + match ownership, return match or null.
@@ -43,7 +49,7 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const { status } = await submitVisitorForm({
-      formUrl: env.GOOGLE_FORM_URL,
+      formUrl: env.GOOGLE_FORM_URL || GOOGLE_FORM_URL,
       values: match,
       consentConfirmed: true,
     });

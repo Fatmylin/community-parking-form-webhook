@@ -2,8 +2,8 @@
 // CLI for inspecting the form, dry-running, generating a prefill URL, and
 // submitting one registration. Dry-run is the default.
 //
-//   GOOGLE_FORM_URL=... node cli.js --inspect
-//   GOOGLE_FORM_URL=... node cli.js --unit A1-1 --visit-date 2026-12-29 \
+//   node cli.js --inspect
+//   node cli.js --unit A1-1 --visit-date 2026-12-29 \
 //     --plate ABC-1234 --parking-spot 210 --arrival-time 08:00
 //   ... add --prefill for a prefilled URL
 //   ... add --submit --consent-confirmed to actually submit
@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 
 import {
   FIELD_LABELS,
+  GOOGLE_FORM_URL,
   buildPayload,
   fetchQuestions,
   maskPlate,
@@ -42,11 +43,7 @@ function parseArgs(argv) {
 }
 
 const args = parseArgs(process.argv.slice(2));
-const formUrl = args["form-url"] || process.env.GOOGLE_FORM_URL;
-if (!formUrl) {
-  console.error("Set --form-url or GOOGLE_FORM_URL");
-  process.exit(2);
-}
+const formUrl = args["form-url"] || process.env.GOOGLE_FORM_URL || GOOGLE_FORM_URL;
 
 const questions = await fetchQuestions(formUrl);
 

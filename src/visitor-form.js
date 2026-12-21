@@ -8,7 +8,12 @@
 //   pass consentConfirmed: true. This module refuses to submit without it.
 // - Dedupe per match in your own store (e.g. D1 unique match_id) before
 //   calling; see functions/api/visitor-registration.js for an example.
-// - Keep the form URL in an environment variable, never in frontend code.
+// - The form URL is hardcoded below on purpose: field labels and consent
+//   text are specific to this one form, so the coupling is explicit.
+//   Callers can still override it (formUrl option / GOOGLE_FORM_URL env).
+
+export const GOOGLE_FORM_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLSd1MMKktgRWY9UzIu9lekpGI835fOzfJbB0aTMm6WPHs9Hvng/viewform";
 
 export const FIELD_LABELS = {
   unit: "戶別",
@@ -67,7 +72,7 @@ export function parseQuestions(data) {
   return questions;
 }
 
-export async function fetchQuestions(formUrl, fetchImpl = fetch) {
+export async function fetchQuestions(formUrl = GOOGLE_FORM_URL, fetchImpl = fetch) {
   const resp = await fetchImpl(formUrl, {
     headers: { "User-Agent": "Mozilla/5.0" },
   });
@@ -135,7 +140,7 @@ export function prefillUrl(formUrl, questions, values) {
  * payloads, so verify the first real submission with the management office.
  */
 export async function submitVisitorForm({
-  formUrl,
+  formUrl = GOOGLE_FORM_URL,
   values,
   consentConfirmed,
   questions,

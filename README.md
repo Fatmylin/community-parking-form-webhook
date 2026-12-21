@@ -20,8 +20,10 @@ Functions 和 Node 18+。
 - **同意不代勾**：送出必須帶 `consentConfirmed: true`，代表住戶已在
   呼叫端 UI 勾選與表單相同的兩項聲明（已取得車位使用同意、資料使用
   告知），程式只是代為傳送。
-- **後端執行**：不要在前端直接 POST（CORS 讀不到結果、表單 ID 會暴露、
-  任何人都能繞過媒合亂送）。表單 ID 用環境變數 `GOOGLE_FORM_URL` 存。
+- **後端執行**：不要在前端直接 POST（CORS 讀不到結果、任何人都能
+  繞過媒合亂送）。表單 URL 寫死在 `src/visitor-form.js`，因為欄位
+  名稱與同意聲明本來就與這張表單高度耦合；需要時可用環境變數
+  `GOOGLE_FORM_URL` 覆寫。
 - **防重複**：web app 用 D1 以 `match_id` unique 擋重複登記；CLI 用
   本地 `.state.json` 記錄 payload hash。
 - **留 log**：每次送出記錄戶別、日期、遮罩車牌、車位與 HTTP 狀態，
@@ -31,7 +33,6 @@ Functions 和 Node 18+。
 
 1. 把 `src/visitor-form.js` 和 `functions/api/visitor-registration.js`
    複製進專案（或以 submodule 引入）。
-2. 設定環境變數 `GOOGLE_FORM_URL`。
 3. 實作範例裡的 `getResidentMatch()`：驗證 LINE 登入 session、確認
    媒合屬於本人、回傳登記所需欄位。
 4. 在 D1 建防重複表（SQL 在範例檔註解裡）。
@@ -41,8 +42,6 @@ Functions 和 Node 18+。
 ## CLI 用法
 
 ```bash
-export GOOGLE_FORM_URL="https://docs.google.com/forms/d/e/<FORM_ID>/viewform"
-
 # 1. 先確認欄位對應（entry id 與勾選選項原文）
 node cli.js --inspect
 
